@@ -81,6 +81,8 @@ struct Omega2012Analysis {
   ConfigurableAxis binsPtQA{"binsPtQA", {VARIABLE_WIDTH, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0}, "pT (QA)"};
   ConfigurableAxis binsCent{"binsCent", {VARIABLE_WIDTH, 0., 1., 5., 10., 30., 50., 70., 100., 110.}, "Centrality"};
 
+  Configurable<bool> cfgUseCompactTHnSparse{"cfgUseCompactTHnSparse", false, "Use compact THnSparse histograms"};
+
   // Invariant mass range for Omega(2012)
   Configurable<float> cInvMassStart{"cInvMassStart", 1.6, "Invariant mass start (GeV/c^2)"};
   Configurable<float> cInvMassEnd{"cInvMassEnd", 2.2, "Invariant mass end (GeV/c^2)"};
@@ -145,6 +147,7 @@ struct Omega2012Analysis {
 
   void init(InitContext&)
   {
+    const auto sparseHistType = cfgUseCompactTHnSparse ? HistType::kCompactTHnSparseD : HistType::kTHnSparseD;
     AxisSpec centAxis = {binsCent, "V0M (%)"};
     AxisSpec ptAxis = {binsPt, "#it{p}_{T} (GeV/#it{c})"};
     AxisSpec ptAxisQA = {binsPtQA, "#it{p}_{T} (GeV/#it{c})"};
@@ -236,8 +239,8 @@ struct Omega2012Analysis {
     // Resonance (2-body decay: Xi + K0s)
     histos.add("omega2012/invmass", "Invariant mass of Omega(2012) → Xi + K0s", kTH1F, {invMassAxis});
     histos.add("omega2012/invmass_Mix", "Mixed event Invariant mass of Omega(2012) → Xi + K0s", kTH1F, {invMassAxis});
-    histos.add("omega2012/massPtCent", "Omega(2012) mass vs pT vs cent", kTHnSparseD, {invMassAxis, ptAxis, centAxis});
-    histos.add("omega2012/massPtCent_Mix", "Mixed event Omega(2012) mass vs pT vs cent", kTHnSparseD, {invMassAxis, ptAxis, centAxis});
+    histos.add("omega2012/massPtCent", "Omega(2012) mass vs pT vs cent", sparseHistType, {invMassAxis, ptAxis, centAxis});
+    histos.add("omega2012/massPtCent_Mix", "Mixed event Omega(2012) mass vs pT vs cent", sparseHistType, {invMassAxis, ptAxis, centAxis});
     histos.add("QAbefore/omegaAlphaVsPt", "#alpha_{oa} vs p_{T} before kinematic cuts", kTH2F, {omegaKinPtAxis, openingAngleAxis});
     histos.add("QAafter/omegaAlphaVsPt", "#alpha_{oa} vs p_{T} after kinematic cuts", kTH2F, {omegaKinPtAxis, openingAngleAxis});
 
@@ -254,14 +257,14 @@ struct Omega2012Analysis {
       histos.add("MC/hMCGenSelectedXiK0sPt", "MC generated Omega(2012) #rightarrow #Xi K^{0}_{S} in selected events and rapidity window;p_{T} (GeV/c)", kTH1F, {ptAxis});
       const AxisSpec truthPtAxis{binsPt, "p_{T}^{truth} (GeV/c)"};
       const AxisSpec signAxis{2, -1.5, 1.5, "Omega PDG sign (+1 particle, -1 antiparticle)"};
-      histos.add("MC/hMCGenSelectedXiK0sResponse", "Selected-event generated #Omega #rightarrow #Xi K^{0}_{S}", kTHnSparseD,
+      histos.add("MC/hMCGenSelectedXiK0sResponse", "Selected-event generated #Omega #rightarrow #Xi K^{0}_{S}", sparseHistType,
                  {truthPtAxis, centAxis, {500, 0., 500., "MC multiplicity"}, signAxis});
     }
     if (doprocessMC) {
       const AxisSpec recoPtAxis{binsPt, "p_{T}^{reco} (GeV/c)"};
       const AxisSpec truthPtAxis{binsPt, "p_{T}^{truth} (GeV/c)"};
       const AxisSpec signAxis{2, -1.5, 1.5, "Omega PDG sign (+1 particle, -1 antiparticle)"};
-      histos.add("MC/hMCRecXiK0sResponse", "Truth-matched selected #Omega #rightarrow #Xi K^{0}_{S}", kTHnSparseD,
+      histos.add("MC/hMCRecXiK0sResponse", "Truth-matched selected #Omega #rightarrow #Xi K^{0}_{S}", sparseHistType,
                  {recoPtAxis, truthPtAxis, centAxis, {500, 0., 500., "MC multiplicity"}, signAxis});
     }
 
@@ -290,9 +293,9 @@ struct Omega2012Analysis {
 
       // Signal charge pattern: Xi- pi+ K- and Xi+ pi- K+
       histos.add("xi1530K/invmass", "Invariant mass of Omega(2012) → #Xi(1530)^{0} K → #Xi #pi K", kTH1F, {invMassAxis});
-      histos.add("xi1530K/massPtCent", "Omega(2012) → #Xi(1530)^{0} K mass vs pT vs cent", kTHnSparseD, {invMassAxis, ptAxis, centAxis});
+      histos.add("xi1530K/massPtCent", "Omega(2012) → #Xi(1530)^{0} K mass vs pT vs cent", sparseHistType, {invMassAxis, ptAxis, centAxis});
       histos.add("xi1530K/invmass_Mix", "Mixed event invariant mass of Omega(2012) → #Xi(1530)^{0} K", kTH1F, {invMassAxis});
-      histos.add("xi1530K/massPtCent_Mix", "Mixed event Omega(2012) → #Xi(1530)^{0} K mass vs pT vs cent", kTHnSparseD, {invMassAxis, ptAxis, centAxis});
+      histos.add("xi1530K/massPtCent_Mix", "Mixed event Omega(2012) → #Xi(1530)^{0} K mass vs pT vs cent", sparseHistType, {invMassAxis, ptAxis, centAxis});
       histos.add("xi1530K/massXiPi", "#Xi #pi mass of selected candidates (before the rapidity cut)", kTH1F, {xiPiMassAxis});
       histos.add("xi1530K/massXiPiVsMass", "#Xi #pi mass vs #Xi #pi K mass", kTH2F, {invMassAxis, xiPiMassAxis});
 
@@ -339,13 +342,13 @@ struct Omega2012Analysis {
         const AxisSpec recoPtAxis{binsPt, "p_{T}^{reco} (GeV/c)"};
         const AxisSpec truthPtAxis{binsPt, "p_{T}^{truth} (GeV/c)"};
         const AxisSpec signAxis{2, -1.5, 1.5, "Omega PDG sign (+1 particle, -1 antiparticle)"};
-        histos.add("xi1530K/MC/hMCRecXi1530KResponse", "Truth-matched selected #Omega #rightarrow #Xi(1530) K", kTHnSparseD,
+        histos.add("xi1530K/MC/hMCRecXi1530KResponse", "Truth-matched selected #Omega #rightarrow #Xi(1530) K", sparseHistType,
                    {recoPtAxis, truthPtAxis, centAxis, {500, 0., 500., "MC multiplicity"}, signAxis});
       }
       if (doprocessXi1530KMCGen) {
         const AxisSpec truthPtAxis{binsPt, "p_{T}^{truth} (GeV/c)"};
         const AxisSpec signAxis{2, -1.5, 1.5, "Omega PDG sign (+1 particle, -1 antiparticle)"};
-        histos.add("xi1530K/MC/hMCGenSelectedXi1530KResponse", "Selected-event generated #Omega #rightarrow #Xi(1530) K", kTHnSparseD,
+        histos.add("xi1530K/MC/hMCGenSelectedXi1530KResponse", "Selected-event generated #Omega #rightarrow #Xi(1530) K", sparseHistType,
                    {truthPtAxis, centAxis, {500, 0., 500., "MC multiplicity"}, signAxis});
       }
     }

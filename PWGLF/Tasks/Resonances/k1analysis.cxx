@@ -129,6 +129,7 @@ struct K1analysis {
     ConfigurableAxis cfgBinsVtxZ{"cfgBinsVtxZ", {VARIABLE_WIDTH, -10.0, -9.0, -8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0}, "Binning of the z-vertex axis"};
     Configurable<int> cNbinsDiv{"cNbinsDiv", 1, "Integer to divide the number of bins"};
     Configurable<int> cNbinsDivQA{"cNbinsDivQA", 1, "Integer to divide the number of bins for QA"};
+    Configurable<bool> cfgUseCompactTHnSparse{"cfgUseCompactTHnSparse", false, "Use compact THnSparse histograms"};
   } AxisConfig;
 
   /// Event cuts
@@ -263,6 +264,7 @@ struct K1analysis {
 
   void init(o2::framework::InitContext&)
   {
+    const auto sparseHistType = AxisConfig.cfgUseCompactTHnSparse ? HistType::kCompactTHnSparseD : HistType::kTHnSparseD;
     lCentrality = -999;
 
     colCuts.setCuts(EventCuts.cfgEvtZvtx, EventCuts.cfgEvtTriggerCheck, EventCuts.cfgEvtOfflineCheck, /*checkRun3*/ true, EventCuts.cfgEvtTriggerTVXSel, EventCuts.cfgEvtOccupancyInTimeRangeMax, EventCuts.cfgEvtOccupancyInTimeRangeMin);
@@ -445,9 +447,9 @@ struct K1analysis {
     histos.add("QA/after/K1invmassLS", "Invariant mass of K1(1270) (LS)", HistType::kTH1F, {invMassAxisReso});
 
     // Invariant mass
-    histos.add("hInvmass_K1", "Invariant mass of K1(1270)", HistType::kTHnSparseD, {axisType, centAxis, ptAxis, invMassAxisReso});
-    histos.add("hInvmass_Kstar", "Invariant mass of unlike-sign chK(892)", HistType::kTHnSparseD, {centAxis, ptAxis, invMassAxisChk892});
-    histos.add("hInvmass_K0s", "Invariant mass of unlike-sign K0s", HistType::kTHnSparseD, {centAxis, ptAxis, invMassAxisK0s});
+    histos.add("hInvmass_K1", "Invariant mass of K1(1270)", sparseHistType, {axisType, centAxis, ptAxis, invMassAxisReso});
+    histos.add("hInvmass_Kstar", "Invariant mass of unlike-sign chK(892)", sparseHistType, {centAxis, ptAxis, invMassAxisChk892});
+    histos.add("hInvmass_K0s", "Invariant mass of unlike-sign K0s", sparseHistType, {centAxis, ptAxis, invMassAxisK0s});
 
     ccdb->setURL(CCDBConfig.cfgURL);
     ccdbApi.init("http://alice-ccdb.cern.ch");

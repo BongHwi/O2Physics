@@ -49,6 +49,7 @@ using namespace o2::analysis::k1micro;
 
 /// Histogram binning, QA and debug output
 struct HistogramOptions : ConfigurableGroup {
+  Configurable<bool> cfgUseCompactTHnSparse{"cfgUseCompactTHnSparse", false, "Use compact THnSparse histograms"};
   Configurable<int> cNbinsDiv{"cNbinsDiv", 1, "Integer to divide the number of bins"};
   Configurable<bool> additionalQAplots{"additionalQAplots", true, "Additional QA plots"};
   Configurable<int> cfgTruthDebug{"cfgTruthDebug", 0, "Maximum logged matched candidates per truth channel"};
@@ -142,6 +143,7 @@ struct K1AnalysisMicro {
 
   void registerHistograms(ProcessModes const& modes)
   {
+    const auto sparseHistType = histogramOptions.cfgUseCompactTHnSparse ? HistType::kCompactTHnSparseD : HistType::kTHnSparseD;
     const int nBinsDiv = histogramOptions.cNbinsDiv;
     std::vector<double> centBinning = {0., 1., 5., 10., 15., 20., 25., 30., 35., 40., 45., 50., 55., 60., 65., 70., 80., 90., 100., 200.};
     AxisSpec centAxis = {centBinning, "T0M (%)"};
@@ -219,9 +221,9 @@ struct K1AnalysisMicro {
     histos.add("QAcut/hpT_Secondary", "pT distribution of secondary resonance", HistType::kTH1F, {ptAxis});
 
     // Invariant mass
-    histos.add("hInvmass_K1", "Invariant mass of K1(1270) (US)", HistType::kTHnSparseD, {axisAnti, axisType, centAxis, ptAxis, invMassAxisReso});
-    histos.add("hInvmass_K1_LS", "Invariant mass of K1(1270) (LS)", HistType::kTHnSparseD, {axisAnti, axisType, centAxis, ptAxis, invMassAxisReso});
-    histos.add("hInvmass_K1_Mix", "Invariant mass of K1(1270) (ME)", HistType::kTHnSparseD, {axisAnti, axisType, centAxis, ptAxis, invMassAxisReso});
+    histos.add("hInvmass_K1", "Invariant mass of K1(1270) (US)", sparseHistType, {axisAnti, axisType, centAxis, ptAxis, invMassAxisReso});
+    histos.add("hInvmass_K1_LS", "Invariant mass of K1(1270) (LS)", sparseHistType, {axisAnti, axisType, centAxis, ptAxis, invMassAxisReso});
+    histos.add("hInvmass_K1_Mix", "Invariant mass of K1(1270) (ME)", sparseHistType, {axisAnti, axisType, centAxis, ptAxis, invMassAxisReso});
     // Mass QA (quick check)
     histos.add("k1invmass", "Invariant mass of K1(1270) (US)", HistType::kTH1F, {invMassAxisReso});
     histos.add("k1invmass_LS", "Invariant mass of K1(1270) (LS)", HistType::kTH1F, {invMassAxisReso});
@@ -239,7 +241,7 @@ struct K1AnalysisMicro {
       histos.add("MCReco/piPiMass", "pi-pi mass by truth channel", HistType::kTH2D, {channelAxis, invMassAxisRho});
       histos.add("MCReco/pi1KMass", "First pion-kaon mass by truth channel", HistType::kTH2D, {channelAxis, invMassAxisK892});
       histos.add("MCReco/pi2KMass", "Second pion-kaon mass by truth channel", HistType::kTH2D, {channelAxis, invMassAxisK892});
-      histos.add("MCReco/response", "Selected MC candidates;reconstructed pT;generated pT;channel;charge;centrality", HistType::kTHnSparseD,
+      histos.add("MCReco/response", "Selected MC candidates;reconstructed pT;generated pT;channel;charge;centrality", sparseHistType,
                  {ptAxis, ptAxis, channelAxis, AxisSpec{2, -1.5, 1.5, "K1 charge"}, centAxis});
       histos.add("k1invmass_MC", "Invariant mass of K1(1270)", HistType::kTH1F, {invMassAxisReso});
       histos.add("k1invmass_MC_noK1", "Invariant mass of K1(1270)", HistType::kTH1F, {invMassAxisReso});
@@ -276,7 +278,7 @@ struct K1AnalysisMicro {
       AxisSpec channelAxis = {3, -0.5, 2.5, "0: other/unresolved, 1: rho K, 2: K* pi"};
       histos.add("MCGen/chargeChannel", "K1 parents in selected reconstructed events, inside the K1 rapidity window", HistType::kTH2D, {{2, -1.5, 1.5, "K1 charge"}, channelAxis});
       histos.add("MCGen/ptChannel", "Generated K1 pT by immediate decay channel", HistType::kTH2D, {channelAxis, ptAxis});
-      histos.add("MCGen/response", "Generated K1 parents;generated pT;channel;charge;centrality", HistType::kTHnSparseD,
+      histos.add("MCGen/response", "Generated K1 parents;generated pT;channel;charge;centrality", sparseHistType,
                  {ptAxis, channelAxis, AxisSpec{2, -1.5, 1.5, "K1 charge"}, centAxis});
     }
   }
