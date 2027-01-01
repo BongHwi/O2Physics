@@ -16,6 +16,7 @@
 #include "PWGLF/DataModel/LFHighPtTrackTables.h"
 #include "PWGLF/Utils/collisionCuts.h"
 
+#include "Common/CCDB/EventSelectionParams.h"
 #include "Common/CCDB/RCTSelectionFlags.h"
 #include "Common/DataModel/Centrality.h"
 #include "Common/DataModel/EventSelection.h"
@@ -31,8 +32,6 @@
 #include <Framework/InitContext.h>
 #include <Framework/O2DatabasePDGPlugin.h>
 #include <Framework/runDataProcessing.h>
-
-#include <TH2.h>
 
 #include <cmath>
 #include <cstdint>
@@ -166,10 +165,10 @@ struct HighPtTrackProducer {
   template <typename TCollision>
   uint8_t eventBits(TCollision const& collision)
   {
-    uint8_t bits = collision.selection_bit(aod::evsel::kIsGoodITSLayersAll) ? highpt::kGoodITSLayersAll : 0;
-    bits |= collision.selection_bit(aod::evsel::kNoCollInTimeRangeStandard) ? highpt::kNoCollInTimeRangeStandard : 0;
-    bits |= rctChecker(collision) ? highpt::kRCT : 0;
-    bits |= collision.selection_bit(aod::evsel::kIsGoodZvtxFT0vsPV) ? highpt::kGoodZvtxFT0vsPV : 0;
+    uint8_t bits = collision.selection_bit(aod::evsel::kIsGoodITSLayersAll) ? highpt::kGoodITSLayersAll : 0U;
+    bits |= collision.selection_bit(aod::evsel::kNoCollInTimeRangeStandard) ? highpt::kNoCollInTimeRangeStandard : 0U;
+    bits |= rctChecker(collision) ? highpt::kRCT : 0U;
+    bits |= collision.selection_bit(aod::evsel::kIsGoodZvtxFT0vsPV) ? highpt::kGoodZvtxFT0vsPV : 0U;
     return bits;
   }
 
@@ -191,9 +190,9 @@ struct HighPtTrackProducer {
   static uint64_t mix(uint64_t x)
   {
     x += 0x9e3779b97f4a7c15ULL;
-    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
-    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
-    return x ^ (x >> 31);
+    x = (x ^ (x >> 30U)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27U)) * 0x94d049bb133111ebULL;
+    return x ^ (x >> 31U);
   }
 
   static uint16_t packPhi(float phi) { return highpt::binNumber(phi * highpt::PhiBinsPerRadian, highpt::PhiBins - 1); }
@@ -251,11 +250,11 @@ struct HighPtTrackProducer {
       }
       registry.fill(HIST("hTracksStored"), track.pt(), track.sign());
 
-      uint8_t trackBits = track.isGlobalTrack() ? highpt::kGlobalTrack : 0;
-      trackBits |= std::abs(track.dcaXY()) <= TightDcaXYOffset + TightDcaXYSlope / track.pt() ? highpt::kTightDCAxy : 0;
-      trackBits |= track.isPVContributor() ? highpt::kPVContributor : 0;
-      trackBits |= track.hasTOF() ? highpt::kTOF : 0;
-      trackBits |= track.hasTRD() ? highpt::kTRD : 0;
+      uint8_t trackBits = track.isGlobalTrack() ? highpt::kGlobalTrack : 0U;
+      trackBits |= std::abs(track.dcaXY()) <= TightDcaXYOffset + TightDcaXYSlope / track.pt() ? highpt::kTightDCAxy : 0U;
+      trackBits |= track.isPVContributor() ? highpt::kPVContributor : 0U;
+      trackBits |= track.hasTOF() ? highpt::kTOF : 0U;
+      trackBits |= track.hasTRD() ? highpt::kTRD : 0U;
 
       int8_t tpcDelta = highpt::TpcDeltaMissing;
       if (track.tpcInnerParam() > 0.f) {

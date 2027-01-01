@@ -85,8 +85,8 @@ struct Segment {
   int upper;
   int width;
 };
-constexpr std::array<Segment, 6> DcaXYBins{{{100, 2}, {200, 5}, {500, 10}, {1000, 50}, {5000, 250}, {5250, 250}}};
-constexpr std::array<Segment, 5> DcaZBins{{{200, 4}, {1000, 20}, {4000, 200}, {10000, 500}, {32000, 2000}}};
+constexpr std::array<Segment, 6> DcaXYBins{{{.upper = 100, .width = 2}, {.upper = 200, .width = 5}, {.upper = 500, .width = 10}, {.upper = 1000, .width = 50}, {.upper = 5000, .width = 250}, {.upper = 5250, .width = 250}}};
+constexpr std::array<Segment, 5> DcaZBins{{{.upper = 200, .width = 4}, {.upper = 1000, .width = 20}, {.upper = 4000, .width = 200}, {.upper = 10000, .width = 500}, {.upper = 32000, .width = 2000}}};
 constexpr double MicrometerPerCm = 10000.;
 
 template <std::size_t N>
@@ -134,7 +134,7 @@ inline float unpackEdges(int code, std::array<float, 16> const& edges)
   const int last = edges.size() - 1;
   return code < last ? 0.5f * (edges[code] + edges[code + 1]) : edges[last] + 0.5f * (edges[last] - edges[last - 1]);
 }
-inline uint8_t packChi2(float tpcChi2, float itsChi2) { return static_cast<uint8_t>(packEdges(tpcChi2, TpcChi2Edges) << 4 | packEdges(itsChi2, ItsChi2Edges)); }
+inline uint8_t packChi2(float tpcChi2, float itsChi2) { return static_cast<uint8_t>(static_cast<unsigned>(packEdges(tpcChi2, TpcChi2Edges)) << 4U | static_cast<unsigned>(packEdges(itsChi2, ItsChi2Edges))); }
 
 constexpr int PhiBins = 360;
 constexpr double PhiBinsPerRadian = PhiBins / o2::constants::math::TwoPI;
@@ -154,7 +154,7 @@ inline uint8_t packOccupancy(int occupancy)
     return OccupancyMissing;
   }
   const int edge = static_cast<int>(std::upper_bound(OccupancyEdges.begin(), OccupancyEdges.end(), occupancy) - OccupancyEdges.begin()) - 1;
-  return static_cast<uint8_t>(CodesPerOccupancyEdge * edge + (occupancy > OccupancyEdges[edge]));
+  return static_cast<uint8_t>(CodesPerOccupancyEdge * edge + static_cast<int>(occupancy > OccupancyEdges[edge]));
 }
 inline float unpackOccupancy(uint8_t code)
 {
@@ -170,25 +170,25 @@ inline float unpackOccupancy(uint8_t code)
 }
 
 enum TrackBit : uint8_t {
-  kGlobalTrack = 1 << 0,
-  kTightDCAxy = 1 << 1,
-  kPVContributor = 1 << 2,
-  kTOF = 1 << 3,
-  kTRD = 1 << 4
+  kGlobalTrack = 1U << 0U,
+  kTightDCAxy = 1U << 1U,
+  kPVContributor = 1U << 2U,
+  kTOF = 1U << 3U,
+  kTRD = 1U << 4U
 };
 
 enum EventBit : uint8_t {
-  kGoodITSLayersAll = 1 << 0,
-  kNoCollInTimeRangeStandard = 1 << 1,
-  kRCT = 1 << 2,
-  kGoodZvtxFT0vsPV = 1 << 3
+  kGoodITSLayersAll = 1U << 0U,
+  kNoCollInTimeRangeStandard = 1U << 1U,
+  kRCT = 1U << 2U,
+  kGoodZvtxFT0vsPV = 1U << 3U
 };
 
 enum McFlag : uint8_t {
-  kRecoAboveThreshold = 1 << 0,
-  kGenAboveThreshold = 1 << 1,
-  kPhysicalPrimary = 1 << 2,
-  kHasChargedParticle = 1 << 3
+  kRecoAboveThreshold = 1U << 0U,
+  kGenAboveThreshold = 1U << 1U,
+  kPhysicalPrimary = 1U << 2U,
+  kHasChargedParticle = 1U << 3U
 };
 
 DECLARE_SOA_COLUMN(QPtCode, qPtCode, int16_t);                       //! Packed q/pT
@@ -220,8 +220,8 @@ DECLARE_SOA_DYNAMIC_COLUMN(Sigma1Pt, sigma1Pt, [](uint8_t code) -> float { retur
 DECLARE_SOA_DYNAMIC_COLUMN(TpcDelta, tpcDelta, [](int8_t code) -> float { return code == TpcDeltaMissing ? std::numeric_limits<float>::quiet_NaN() : unpackUniform(code, TpcDeltaInvStep); });
 DECLARE_SOA_DYNAMIC_COLUMN(DcaXY, dcaXY, [](int8_t code) -> float { return unpackDca(code, DcaXYBins); });
 DECLARE_SOA_DYNAMIC_COLUMN(DcaZ, dcaZ, [](int8_t code) -> float { return unpackDca(code, DcaZBins); });
-DECLARE_SOA_DYNAMIC_COLUMN(TpcChi2NCl, tpcChi2NCl, [](uint8_t code) -> float { return unpackEdges(code >> 4, TpcChi2Edges); });
-DECLARE_SOA_DYNAMIC_COLUMN(ItsChi2NCl, itsChi2NCl, [](uint8_t code) -> float { return unpackEdges(code & 0xf, ItsChi2Edges); });
+DECLARE_SOA_DYNAMIC_COLUMN(TpcChi2NCl, tpcChi2NCl, [](uint8_t code) -> float { return unpackEdges(code >> 4U, TpcChi2Edges); });
+DECLARE_SOA_DYNAMIC_COLUMN(ItsChi2NCl, itsChi2NCl, [](uint8_t code) -> float { return unpackEdges(code & 0xfU, ItsChi2Edges); });
 DECLARE_SOA_DYNAMIC_COLUMN(IsGlobalTrack, isGlobalTrack, [](uint8_t bits) -> bool { return bits & kGlobalTrack; });
 DECLARE_SOA_DYNAMIC_COLUMN(PassedTightDCAxy, passedTightDCAxy, [](uint8_t bits) -> bool { return bits & kTightDCAxy; });
 DECLARE_SOA_DYNAMIC_COLUMN(IsPVContributor, isPVContributor, [](uint8_t bits) -> bool { return bits & kPVContributor; });

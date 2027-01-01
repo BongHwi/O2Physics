@@ -533,10 +533,10 @@ struct NeutronSkinTask {
       }
     }
 
-    requiredEventBits = (EventCuts.cfgEvtGoodITSLayersAll ? highpt::kGoodITSLayersAll : 0) |
-                        (EventCuts.cfgEvtCollInTimeRangeStandard ? highpt::kNoCollInTimeRangeStandard : 0) |
-                        (EventCuts.cfgEvtUseRCTFlagChecker ? highpt::kRCT : 0) |
-                        (EventCuts.cfgEvtZvertexTimedifference ? highpt::kGoodZvtxFT0vsPV : 0);
+    requiredEventBits = (EventCuts.cfgEvtGoodITSLayersAll ? highpt::kGoodITSLayersAll : 0U) |
+                        (EventCuts.cfgEvtCollInTimeRangeStandard ? highpt::kNoCollInTimeRangeStandard : 0U) |
+                        (EventCuts.cfgEvtUseRCTFlagChecker ? highpt::kRCT : 0U) |
+                        (EventCuts.cfgEvtZvertexTimedifference ? highpt::kGoodZvtxFT0vsPV : 0U);
   }
 
   /// The event selection of the collision cuts, on the values stored with each track
@@ -1231,7 +1231,7 @@ struct NeutronSkinTask {
 
     for (const auto& track : tracks) {
       // the flag implies a charged particle; without it the stored generated q/pT has no meaning
-      if (!(track.mcFlags() & highpt::kPhysicalPrimary) || !selectStoredEvent(track) || !trackCut(track)) {
+      if ((track.mcFlags() & highpt::kPhysicalPrimary) == 0 || !selectStoredEvent(track) || !trackCut(track)) {
         continue;
       }
       const float centrality = track.centFT0C();
